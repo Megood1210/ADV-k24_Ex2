@@ -1,14 +1,10 @@
-# C4 – Quay lui mà giữ dòng của mình
+# C4 — Quay lui mà giữ dòng của mình
 
-## 1. Kiểm tra trạng thái ban đầu
+## Dựng repo và xem thay đổi
 
-Lệnh:
+Trong `starter/`, tôi chạy `node tao_repo.js`. Kết quả: tạo `todo-c4` với một commit gốc và ba tệp đang sửa: `src/app.js`, `src/tasks.js`, `test/filters.test.js`.
 
-```powershell
-git status --short
-```
-
-Kết quả:
+Trong `todo-c4`, tôi chạy `git status --short`. Kết quả:
 
 ```text
  M src/app.js
@@ -16,106 +12,23 @@ Kết quả:
  M test/filters.test.js
 ```
 
-## 2. Kiểm tra thay đổi
+Tôi chạy `git diff`. Kết quả: `src/app.js` chỉ thêm dòng `console.log('Cập nhật lúc', new Date().toLocaleString('vi-VN'));` của Nam; `src/tasks.js` đổi ba trường `due` thành `dueDate`; `test/filters.test.js` đổi kết quả mong đợi của test đầu tiên từ `'T1'` thành `''`. Tôi chạy `npm test`: **4 test, 2 qua, 2 lỗi**.
 
-Lệnh:
+## Bỏ phần agent sửa, giữ dòng của Nam
 
-```powershell
-git diff
-```
+Tôi chạy `git restore -- src/tasks.js test/filters.test.js`. Lệnh không in gì. Tôi không dùng `git restore .` vì lệnh đó cũng sẽ bỏ dòng chưa commit của Nam trong `src/app.js`.
 
-Nhận xét:
-- `src/app.js`: Nam thêm dòng in thời điểm cập nhật.
-- `src/tasks.js`: Agent đổi trường `due` thành `dueDate`.
-- `test/filters.test.js`: Agent sửa kết quả mong đợi của test.
+Tôi chạy lại `git status --short`: chỉ còn ` M src/app.js`. `git diff` chỉ còn dòng `console.log('Cập nhật lúc', new Date().toLocaleString('vi-VN'));` trong tệp này. `npm test` lúc này cho **4 test, 4 qua**.
 
-## 3. Kiểm tra test ban đầu
+Tôi chạy `git add src/app.js` rồi `git commit -m 'In thời điểm cập nhật'`. Commit tạo ra là `e60850f`, chỉ có **1 tệp đổi, 1 dòng thêm**.
 
-Lệnh:
+## Kiểm tra cuối
 
-```powershell
-npm test
-```
-
-Kết quả:
-- Tổng số test: 4
-- Thành công: 2
-- Thất bại: 2
-
-## 4. Khôi phục thay đổi của agent
-
-Lệnh:
-
-```powershell
-git restore src/tasks.js
-git restore test/filters.test.js
-```
-
-Không khôi phục `src/app.js` vì cần giữ dòng code của Nam.
-
-Kiểm tra:
-
-```powershell
-git status --short
-```
-
-Kết quả:
+`git log --oneline` cho đúng hai dòng:
 
 ```text
- M src/app.js
+e60850f In thời điểm cập nhật
+96ea9bb Thêm hàm đánh dấu việc đã xong (4/4 test)
 ```
 
-## 5. Kiểm tra test sau khôi phục
-
-Lệnh:
-
-```powershell
-npm test
-```
-
-Kết quả:
-- Tổng số test: 4
-- Thành công: 4
-- Thất bại: 0
-
-## 6. Tạo commit mới
-
-Lệnh:
-
-```powershell
-git add src/app.js
-git commit -m "In thời điểm cập nhật"
-```
-
-## 7. Kiểm tra kết quả cuối cùng
-
-Lệnh:
-
-```powershell
-git log --oneline
-```
-
-Kết quả: Có đúng 2 commit, commit mới nhất là `In thời điểm cập nhật`.
-
-Lệnh:
-
-```powershell
-git status --short
-```
-
-Kết quả: Không có thay đổi chưa commit.
-
-Lệnh:
-
-```powershell
-npm test
-```
-
-Kết quả:
-- Tổng số test: 4
-- Thành công: 4
-- Thất bại: 0
-
-## 8. Kết luận
-
-Đã giữ lại thay đổi của Nam, loại bỏ thay đổi sai của agent, tạo commit mới và đưa repository về trạng thái sạch. Tất cả 4 bài kiểm thử đều thành công.
+`git status --short` không in gì. `git show --stat HEAD` chỉ liệt kê `src/app.js` với một dòng thêm. `npm test` cho **4 test, 4 qua**. Từ thư mục bài, `node kiem_tra.js` cho **9/9 mục đạt**.
